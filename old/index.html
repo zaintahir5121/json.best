@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JsonBest - Ultimate JSON Visualizer</title>
+    
+    <!-- Chart.js for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet for geo maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- JSPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas for capturing visuals -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NBRHS1STBK"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-NBRHS1STBK');
+</script>
+
+
+
+
+
+
+
+    <style>
+/* ... existing styles ... */
+:root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --secondary: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --bg-dark: #0f172a;
+    --bg-card: #1e293b;
+    --bg-input: #334155;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border: #475569;
+    --header-bg: #1e293b;
+    --gradient-primary: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Navbar */
+.navbar {
+    height: 60px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    z-index: 20;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    font-family: 'Fira Code', monospace;
+    font-weight: 700;
+    font-size: 24px;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo-text {
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+}
+
+.nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.btn-nav {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.btn-nav:hover {
+    border-color: var(--primary);
+    background: var(--bg-card);
+}
+
+/* Main Layout */
+.main-wrapper {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+/* Panels */
+.left-panel {
+    width: 30%;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+}
+
+.right-panel {
+    width: 70%;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-dark);
+}
+
+/* Resizer */
+.resizer {
+    width: 6px;
+    background: var(--bg-dark);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    cursor: col-resize;
+    transition: background 0.2s;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.resizer:hover, .resizer.active {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+/* Panel Headers */
+.panel-header, .viz-header {
+    height: 56px;
+    padding: 0 16px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.viz-header {
+    background: var(--bg-card);
+}
+
+h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Editors & Inputs */
+.editor-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    overflow: hidden;
+    gap: 16px;
+}
+
+.json-input {
+    flex: 1;
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    padding: 16px;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+}
+
+.json-input:focus {
+    border-color: var(--primary);
+}
+
+.json-input::placeholder {
+    color: var(--text-secondary);
+}
+
+/* Buttons */
+.button-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary { background: var(--primary); }
+.btn-success { background: var(--secondary); }
+.btn-danger { background: var(--danger); }
+.btn-warning { background: var(--warning); color: #fff; }
+.btn-secondary { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary); }
+.btn-sm {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 4px;
+}
+.btn-sm:hover { background: var(--bg-input); }
+
+/* Sample Buttons */
+.sample-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.sample-buttons .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-right: 4px;
+}
+
+.btn-sample {
+    padding: 4px 10px;
+    font-size: 11px;
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--text-secondary);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-sample:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+/* Messages */
+.message-box {
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: none;
+}
+
+.message-box.error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid var(--danger);
+    color: #fca5a5;
+    display: block;
+}
+
+.message-box.success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid var(--secondary);
+    color: #6ee7b7;
+    display: block;
+}
+
+.message-box.warning {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid var(--warning);
+    color: #fcd34d;
+    display: block;
+}
+
+/* Visualization Area */
+.viz-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+}
+
+.viz-tab {
+    padding: 6px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.viz-tab:hover {
+    background: var(--bg-input);
+    color: var(--text-primary);
+}
+
+.viz-tab.active {
+    background: var(--primary);
+    color: white;
+}
+
+.viz-content {
+    flex: 1;
+    overflow: auto;
+    padding: 20px;
+    position: relative;
+}
+
+.viz-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+.viz-placeholder-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    filter: grayscale(100%);
+}
+
+/* Export Dropdown */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.btn-export {
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: var(--bg-card);
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.5);
+    z-index: 100;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 4px;
+}
+
+.dropdown-content a {
+    color: var(--text-primary);
+    padding: 10px 16px;
+    text-decoration: none;
+    display: block;
+    font-size: 13px;
+}
+
+.dropdown-content a:hover {
+    background-color: var(--bg-input);
+    color: var(--primary);
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* View Specific Styles */
+
+/* Grid */
+.grid-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.grid-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.grid-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    border-color: var(--primary);
+}
+
+.grid-card-key {
+    font-size: 11px;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+
+.grid-card-value {
+    font-size: 14px;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.grid-card-type {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+}
+
+/* Table */
+.table-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.table-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    padding: 10px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.pagination-controls select {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+
+.table-global-search {
+    padding: 6px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 13px;
+    width: 250px;
+}
+.table-global-search:focus { border-color: var(--primary); }
+
+.clear-filters-btn {
+    padding: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.clear-filters-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+.table-container {
+    overflow: auto;
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--bg-card);
+}
+
+.data-table th {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-weight: 600;
+    padding: 12px 16px;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-bottom: 2px solid var(--border);
+    vertical-align: top;
+    padding-bottom: 8px;
+}
+
+.data-table th, .data-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    max-width: 400px; /* Increased max-width */
+    min-width: 100px; /* Ensure minimum width */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.data-table tr:hover td {
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.th-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.th-label {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+}
+
+.column-search {
+    width: 100%;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+}
+
+.column-search:focus {
+    border-color: var(--primary);
+}
+
+.nested-value {
+    background: var(--bg-input);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.pagination-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.btn-page {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-page:hover:not(:disabled) {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.btn-page:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Tree */
+.tree-view {
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tree-node { margin-left: 20px; border-left: 1px dashed var(--border); padding-left: 4px; }
+.tree-key { color: var(--primary); font-weight: 600; }
+.tree-string { color: #a5d6a7; }
+.tree-number { color: #90caf9; }
+.tree-boolean { color: #ffab91; }
+.tree-null { color: var(--text-secondary); font-style: italic; }
+.tree-bracket { color: var(--text-secondary); }
+
+/* Charts */
+.chart-container {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+    min-height: 400px;
+    position: relative;
+    border: 1px solid var(--border);
+}
+
+.chart-options {
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.chart-select {
+    padding: 6px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+/* Geo Map */
+.map-container {
+    height: 100%;
+    min-height: 400px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+#map { height: 100%; width: 100%; }
+
+/* Stats */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, var(--bg-card), var(--bg-input));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: var(--gradient-primary);
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* KV Map */
+.kv-map { display: flex; flex-wrap: wrap; gap: 12px; }
+.kv-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.kv-key { color: var(--primary); font-weight: 600; font-family: 'Fira Code', monospace; }
+.kv-arrow { color: var(--text-secondary); }
+.kv-value { color: var(--text-primary); }
+
+/* Geometric */
+.geometric-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    padding: 40px;
+}
+.geometric-shape {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.shape-circle {
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+}
+.shape-circle:hover { transform: scale(1.1); z-index: 10; }
+.shape-label { font-size: 12px; color: var(--text-secondary); max-width: 100px; text-align: center; word-break: break-word; }
+
+/* Modals */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.6); 
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    margin: 10% auto; 
+    padding: 32px;
+    border: 1px solid var(--border);
+    width: 90%;
+    max-width: 500px;
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    position: relative;
+    animation: slideUp 0.3s;
+}
+
+.close-modal {
+    color: var(--text-secondary);
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close-modal:hover { color: var(--text-primary); }
+
+.modal h2 {
+    font-size: 24px;
+    margin-bottom: 16px;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.modal p {
+    margin-bottom: 16px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.social-links { margin-top: 24px; display: flex; gap: 12px; }
+.social-btn {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    background: var(--bg-input);
+    border-radius: 6px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+.social-btn:hover { background: var(--primary); color: white; }
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .container { flex-direction: column; }
+    .resizer { height: 6px; width: 100%; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-left: none; border-right: none; cursor: row-resize; }
+    .left-panel, .right-panel { width: 100% !important; height: 50%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* Nested Tables & Expandable Cells */
+.complex-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.summary-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.btn-expand {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--primary);
+    border-radius: 4px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 10px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.btn-expand:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.btn-expand.expanded {
+    background: var(--primary);
+    color: white;
+    transform: rotate(90deg);
+}
+
+.type-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+}
+
+.type-badge:hover {
+    background: var(--bg-card);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.type-badge.named {
+    background: rgba(99, 102, 241, 0.1); /* Primary color hint */
+    color: var(--primary);
+    border-color: rgba(99, 102, 241, 0.2);
+}
+
+.badge-icon {
+    font-size: 12px;
+    line-height: 1;
+}
+
+.badge-count {
+    opacity: 0.6;
+    font-size: 0.9em;
+    margin-left: 2px;
+}
+
+.nested-container {
+    width: 100%;
+    margin-top: 8px;
+    padding-left: 8px;
+    border-left: 2px solid var(--border);
+    animation: slideDown 0.2s ease-out;
+    overflow-x: auto; /* Enable horizontal scrolling */
+    overflow-y: hidden; 
+    max-width: 100%;
+}
+
+.nested-container.hidden {
+    display: none;
+}
+
+.nested-table {
+    width: 100%;
+    min-width: 400px; /* Ensure min width for scrolling */
+    border-collapse: collapse;
+    font-size: 12px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.nested-table th {
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    font-weight: 600;
+    padding: 6px 10px;
+    text-align: left;
+    border: 1px solid var(--border);
+}
+
+.nested-table td {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    vertical-align: top;
+}
+
+.nested-table tr:last-child td {
+    border-bottom: none;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <span class="logo-icon">{ }</span>
+            <span class="logo-text">JsonBest</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" onclick="openModal('aboutModal')">About Me</a>
+            <a href="#" onclick="openModal('privacyModal')">Privacy</a>
+            <a href="#" onclick="openModal('termsModal')">Terms</a>
+            <a href="#" onclick="openModal('contactModal')">Contact</a>
+            <button class="btn-nav" onclick="toggleFullScreen()">
+                <span id="fullscreen-icon">⛶</span> Full Screen
+            </button>
+        </div>
+    </nav>
+
+    <div class="main-wrapper">
+        <div class="container" id="split-container">
+            <!-- Left Panel - JSON Input -->
+            <div class="left-panel" id="leftPanel">
+                <div class="panel-header">
+                    <h2>Input Source</h2>
+                    <div class="panel-actions">
+                        <button class="btn-sm" onclick="clearAll()" title="Clear All">🗑️</button>
+                    </div>
+                </div>
+                <div class="editor-container">
+                    <textarea id="jsonInput" class="json-input" placeholder='Paste or type your JSON here...
+
+Example:
+{
+  "name": "JsonBest User",
+  "preferences": ["Fast", "Secure", "Beautiful"]
+}'></textarea>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="formatJSON()">
+                            ✨ Format
+                        </button>
+                        <button class="btn btn-success" onclick="visualizeJSON()">
+                            📊 Visualize
+                        </button>
+                        <button class="btn btn-secondary" onclick="minifyJSON()">
+                            📦 Minify
+                        </button>
+                        <button class="btn btn-warning" onclick="fixJSON()">
+                            🔧 Auto-Fix
+                        </button>
+                    </div>
+
+                    <div class="sample-buttons">
+                        <span class="label">Samples:</span>
+                        <button class="btn-sample" onclick="loadSample('basic')">Basic</button>
+                        <button class="btn-sample" onclick="loadSample('array')">Array</button>
+                        <button class="btn-sample" onclick="loadSample('nested')">Nested</button>
+                        <button class="btn-sample" onclick="loadSample('geo')">Geo</button>
+                        <button class="btn-sample" onclick="loadSample('chart')">Chart</button>
+                        <button class="btn-sample" onclick="loadSample('users')">Users</button>
+                    </div>
+
+                    <div id="messageBox" class="message-box"></div>
+                </div>
+            </div>
+
+            <!-- Resizer Handle -->
+            <div class="resizer" id="dragMe"></div>
+
+            <!-- Right Panel - Visualization -->
+            <div class="right-panel" id="rightPanel">
+                <div class="viz-header">
+                    <div class="viz-tabs">
+                        <button class="viz-tab" data-view="grid">📋 Grid</button>
+                        <button class="viz-tab active" data-view="table">📊 Table</button>
+                        <button class="viz-tab" data-view="tree">🌳 Tree</button>
+                        <button class="viz-tab" data-view="map">🗺️ KV Map</button>
+                        <button class="viz-tab" data-view="chart">📈 Charts</button>
+                        <button class="viz-tab" data-view="geo">🌍 Geo</button>
+                        <button class="viz-tab" data-view="geometric">⬡ Shapes</button>
+                        <button class="viz-tab" data-view="stats">📉 Stats</button>
+                        <button class="viz-tab" data-view="raw">{ } Raw</button>
+                    </div>
+                    <div class="viz-actions">
+                         <div class="dropdown">
+                            <button class="btn-export">📥 Export ▼</button>
+                            <div class="dropdown-content">
+                                <a href="#" onclick="exportToPDF()">📄 PDF Document</a>
+                                <a href="#" onclick="exportToExcel()">📊 Excel (.xlsx)</a>
+                                <a href="#" onclick="exportToJSON()">💾 JSON File</a>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+                <div class="viz-content" id="vizContent">
+                    <div class="viz-placeholder">
+                        <div class="viz-placeholder-icon">📊</div>
+                        <p>Paste JSON to see the magic happen</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('aboutModal')">&times;</span>
+            <h2>About Us</h2>
+            <p>Welcome to JsonBest, your ultimate destination for visualizing and formatting JSON data. Our mission is to simplify data interpretation for developers, analysts, and students worldwide.</p>
+            <p>We are dedicated to providing a secure, client-side only experience where your data never leaves your browser.</p>
+            
+            <h3>Connect with the Creator</h3>
+            <p><strong>Zain Abbas Tahir</strong></p>
+            <div class="social-links">
+                <a href="https://www.linkedin.com/in/zainabbastahir/" target="_blank" class="social-btn">LinkedIn Profile</a>
+                <a href="https://zainabbastahir.com" target="_blank" class="social-btn">Portfolio Website</a>
+            </div>
+            <br>
+            <p>Built with ❤️ using modern web technologies.</p>
+        </div>
+    </div>
+
+    <div id="privacyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('privacyModal')">&times;</span>
+            <h2>Privacy Policy</h2>
+            <p><strong>Last Updated: January 4, 2026</strong></p>
+            <p>At JsonBest, accessible from our website, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by JsonBest and how we use it.</p>
+            
+            <h3>Data Handling</h3>
+            <p>We operate as a client-side application. This means that when you paste or load JSON data into our tool, <strong>it is processed entirely within your web browser's memory</strong>. We do not transmit, store, or save your JSON data to any external servers or databases.</p>
+
+            <h3>Cookies</h3>
+            <p>Like any other website, JsonBest uses 'cookies'. These cookies are used to store information including visitors' preferences, and the pages on the website that the visitor accessed or visited. The information is used to optimize the users' experience by customizing our web page content based on visitors' browser type and/or other information.</p>
+
+            <h3>Third Party Privacy Policies</h3>
+            <p>JsonBest's Privacy Policy does not apply to other advertisers or websites. Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information.</p>
+        </div>
+    </div>
+
+    <div id="termsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('termsModal')">&times;</span>
+            <h2>Terms and Conditions</h2>
+            <p><strong>Welcome to JsonBest!</strong></p>
+            <p>These terms and conditions outline the rules and regulations for the use of JsonBest's Website.</p>
+            
+            <h3>License</h3>
+            <p>Unless otherwise stated, JsonBest and/or its licensors own the intellectual property rights for all material on JsonBest. All intellectual property rights are reserved. You may access this from JsonBest for your own personal use subjected to restrictions set in these terms and conditions.</p>
+
+            <h3>Disclaimer</h3>
+            <p>The materials on JsonBest's website are provided on an 'as is' basis. JsonBest makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.</p>
+            
+            <h3>Limitations</h3>
+            <p>In no event shall JsonBest or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on JsonBest's website.</p>
+        </div>
+    </div>
+
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('contactModal')">&times;</span>
+            <h2>Contact Us</h2>
+            <p>If you have additional questions or require more information about our Policy, do not hesitate to contact us.</p>
+            
+            <p><strong>Email:</strong> support@jsonbest.com</p>
+            <p><strong>Address:</strong> 123 Tech Street, Digital City, Internet</p>
+            
+            <h3>Feedback</h3>
+            <p>We value your feedback to improve our tools. Please reach out if you find bugs or have feature requests.</p>
+            
+            <div class="social-links">
+                <a href="https://www.linkedin.com/in/zainabbastahir/" target="_blank" class="social-btn">LinkedIn</a>
+                <a href="https://zainabbastahir.com" target="_blank" class="social-btn">Website</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// Global state
+let currentData = null;
+let currentView = 'table';
+let chartInstance = null;
+let mapInstance = null;
+// Pagination State
+let currentPage = 1;
+let rowsPerPage = 10;
+let tableData = []; // Flattened or processed data for table
+let filteredTableData = []; // Data after search/filter
+
+// DOM Elements
+const jsonInput = document.getElementById('jsonInput');
+const messageBox = document.getElementById('messageBox');
+const vizContent = document.getElementById('vizContent');
+
+// Sample Data
+const sampleData = {
+    basic: { "name": "John Doe", "age": 30, "email": "john@example.com", "active": true, "city": "New York", "salary": 75000 },
+    array: [
+        { "id": 1, "product": "Laptop", "price": 999, "stock": 50 },
+        { "id": 2, "product": "Phone", "price": 699, "stock": 120 },
+        { "id": 3, "product": "Tablet", "price": 449, "stock": 75 },
+        { "id": 4, "product": "Watch", "price": 299, "stock": 200 }
+    ],
+    nested: {
+        "company": "TechCorp",
+        "founded": 2010,
+        "departments": {
+            "engineering": { "headCount": 50, "budget": 2000000, "projects": ["Alpha", "Beta"] },
+            "sales": { "headCount": 30, "budget": 800000, "regions": ["North", "South"] }
+        }
+    },
+    geo: {
+        "locations": [
+            { "name": "New York", "lat": 40.7128, "lng": -74.0060, "population": 8400000 },
+            { "name": "London", "lat": 51.5074, "lng": -0.1278, "population": 8982000 },
+            { "name": "Tokyo", "lat": 35.6762, "lng": 139.6503, "population": 13960000 }
+        ]
+    },
+    chart: {
+        "sales": { "Q1": 45000, "Q2": 52000, "Q3": 49000, "Q4": 63000 },
+        "expenses": { "Q1": 32000, "Q2": 28000, "Q3": 35000, "Q4": 31000 }
+    },
+    users: [
+        { "id": 1, "name": "Alice", "role": "Admin", "score": 95, "active": true },
+        { "id": 2, "name": "Bob", "role": "User", "score": 82, "active": true },
+        { "id": 3, "name": "Charlie", "role": "Moderator", "score": 78, "active": false }
+    ]
+};
+
+// --- Initialization ---
+document.addEventListener('DOMContentLoaded', () => {
+    // Input listener
+    jsonInput.addEventListener('input', debounce(autoVisualize, 500));
+    jsonInput.addEventListener('paste', () => setTimeout(autoVisualize, 50));
+
+    // Tab switching
+    document.querySelectorAll('.viz-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.viz-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentView = tab.dataset.view;
+            if (currentData) renderVisualization();
+        });
+    });
+
+    // Resizer Logic
+    initResizer();
+});
+
+// --- Split Screen Resizer ---
+function initResizer() {
+    const resizer = document.getElementById('dragMe');
+    const leftPanel = document.getElementById('leftPanel');
+    const rightPanel = document.getElementById('rightPanel');
+    const container = document.getElementById('split-container');
+    
+    let isResizing = false;
+
+    resizer.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        resizer.classList.add('active');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        
+        const containerRect = container.getBoundingClientRect();
+        const pointerRelativeXpos = e.clientX - containerRect.left;
+        
+        // Min width constraint (in px)
+        const minWidth = 200;
+        
+        if (pointerRelativeXpos > minWidth && pointerRelativeXpos < containerRect.width - minWidth) {
+            const newLeftWidth = (pointerRelativeXpos / containerRect.width) * 100;
+            leftPanel.style.width = `${newLeftWidth}%`;
+        }
+    });
+
+    document.addEventListener('mouseup', () => {
+        if(isResizing) {
+            isResizing = false;
+            resizer.classList.remove('active');
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+            // Refresh charts or maps if needed
+            if(mapInstance) setTimeout(() => mapInstance.invalidateSize(), 100);
+            if(chartInstance) chartInstance.resize();
+        }
+    });
+}
+
+// --- Navigation & UI ---
+
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+            console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+        });
+        document.getElementById('fullscreen-icon').textContent = '⛶';
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+        document.getElementById('fullscreen-icon').textContent = '⛶';
+    }
+}
+
+function openModal(id) {
+    document.getElementById(id).style.display = 'block';
+}
+
+function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = "none";
+    }
+}
+
+// --- Core JSON Logic ---
+
+function debounce(func, wait) {
+    let timeout;
+    return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+}
+
+function autoVisualize() {
+    const input = jsonInput.value.trim();
+    if (!input) {
+        vizContent.innerHTML = `
+            <div class="viz-placeholder">
+                <div class="viz-placeholder-icon">📊</div>
+                <p>Paste JSON to see the magic happen</p>
+            </div>`;
+        currentData = null;
+        hideMessage();
+        return;
+    }
+
+    try {
+        const parsed = JSON.parse(input);
+        currentData = parsed;
+        showMessage('✅ Valid JSON - Visualized!', 'success');
+        renderVisualization();
+    } catch (e) {
+        // Silent fail on auto-viz, user is likely typing
+    }
+}
+
+function formatJSON() {
+    const input = jsonInput.value.trim();
+    if (!input) { showMessage('Please enter JSON.', 'error'); return; }
+    try {
+        const parsed = JSON.parse(input);
+        jsonInput.value = JSON.stringify(parsed, null, 2);
+        showMessage('✅ Formatted successfully!', 'success');
+        currentData = parsed;
+        renderVisualization();
+    } catch (e) {
+        showMessage(`❌ Invalid JSON: ${e.message}`, 'error');
+    }
+}
+
+function minifyJSON() {
+    const input = jsonInput.value.trim();
+    if (!input) { showMessage('Please enter JSON.', 'error'); return; }
+    try {
+        const parsed = JSON.parse(input);
+        jsonInput.value = JSON.stringify(parsed);
+        showMessage('✅ Minified successfully!', 'success');
+    } catch (e) {
+        showMessage(`❌ Invalid JSON: ${e.message}`, 'error');
+    }
+}
+
+function fixJSON() {
+    let input = jsonInput.value.trim();
+    if (!input) { showMessage('Please enter JSON.', 'error'); return; }
+    
+    // Simple heuristics for fixing
+    let fixed = input
+        .replace(/'/g, '"') // Replace single quotes
+        .replace(/(\w+):/g, '"$1":') // Quote keys
+        .replace(/,\s*([\]}])/g, '$1'); // Remove trailing commas
+
+    try {
+        const parsed = JSON.parse(fixed);
+        jsonInput.value = JSON.stringify(parsed, null, 2);
+        currentData = parsed;
+        showMessage('🔧 Auto-fixed and Formatted!', 'warning');
+        renderVisualization();
+    } catch (e) {
+        showMessage(`❌ Could not auto-fix: ${e.message}`, 'error');
+    }
+}
+
+function clearAll() {
+    jsonInput.value = '';
+    currentData = null;
+    hideMessage();
+    vizContent.innerHTML = `
+        <div class="viz-placeholder">
+            <div class="viz-placeholder-icon">📊</div>
+            <p>Paste JSON to see the magic happen</p>
+        </div>`;
+}
+
+function loadSample(type) {
+    jsonInput.value = JSON.stringify(sampleData[type], null, 2);
+    formatJSON();
+}
+
+function showMessage(text, type) {
+    messageBox.className = 'message-box ' + type;
+    messageBox.innerHTML = text;
+}
+
+function hideMessage() {
+    messageBox.style.display = 'none';
+}
+
+// --- Visualization Renderers ---
+
+function renderVisualization() {
+    if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+    if (mapInstance) { mapInstance.remove(); mapInstance = null; }
+
+    vizContent.innerHTML = ''; // Clear
+
+    switch (currentView) {
+        case 'grid': vizContent.innerHTML = renderGridView(currentData); break;
+        case 'table': renderTableView(currentData); break; // renderTableView handles innerHTML
+        case 'tree': vizContent.innerHTML = `<div class="tree-view">${renderTreeView(currentData, '')}</div>`; break;
+        case 'map': vizContent.innerHTML = renderKeyValueMap(currentData); break;
+        case 'chart': vizContent.innerHTML = renderChartView(currentData); break;
+        case 'geo': 
+            vizContent.innerHTML = '<div class="map-container"><div id="map"></div></div>';
+            setTimeout(() => renderGeoMap(currentData), 100);
+            break;
+        case 'geometric': vizContent.innerHTML = renderGeometricView(currentData); break;
+        case 'stats': vizContent.innerHTML = renderStatsView(currentData); break;
+        case 'raw': vizContent.innerHTML = `<pre style="white-space: pre-wrap; font-family: 'Fira Code'">${syntaxHighlight(JSON.stringify(currentData, null, 2))}</pre>`; break;
+    }
+}
+
+// 1. Grid View
+function renderGridView(data) {
+    let html = '<div class="grid-view">';
+    const items = Array.isArray(data) ? data : [data];
+    items.forEach((item, index) => {
+        if (typeof item === 'object' && item !== null) {
+            Object.entries(item).forEach(([key, value]) => {
+                html += `
+                    <div class="grid-card">
+                        <div class="grid-card-key">${key}</div>
+                        <div class="grid-card-value">${formatValue(value)}</div>
+                        <div class="grid-card-type">${getType(value)}</div>
+                    </div>`;
+            });
+        } else {
+            html += `
+                <div class="grid-card">
+                    <div class="grid-card-key">Item ${index}</div>
+                    <div class="grid-card-value">${formatValue(item)}</div>
+                    <div class="grid-card-type">${getType(item)}</div>
+                </div>`;
+        }
+    });
+    html += '</div>';
+    return html;
+}
+
+// 2. Table View with Pagination & Column Search
+function renderTableView(data) {
+    currentPage = 1;
+    
+    // Logic to determine if we show a "List of Objects" (Horizontal Table) or "Single Object Properties" (Vertical Table)
+    if (Array.isArray(data)) {
+        tableData = data;
+        renderHorizontalTable();
+    } else if (typeof data === 'object' && data !== null) {
+        // New Strategy:
+        // If it's a single object, render a "Root Key-Value Table".
+        // This effectively makes it recursive from the top.
+        renderRootObjectTable(data);
+    } else {
+        vizContent.innerHTML = '<p>Data not suitable for table view.</p>';
+    }
+}
+
+function renderRootObjectTable(data) {
+    // Determine headers: Key, Value
+    // We use the same generic logic as nested tables
+    const html = `
+        <div class="table-wrapper">
+            <div class="table-container" style="border:none">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Key</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${Object.entries(data).map(([k, v]) => `
+                            <tr>
+                                <td style="font-weight:600; color:var(--primary)">${k}</td>
+                                <td>${formatComplexValue(v)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>`;
+    vizContent.innerHTML = html;
+}
+
+function renderHorizontalTable() {
+    if (tableData.length === 0) {
+        vizContent.innerHTML = '<p>Empty dataset.</p>';
+        return;
+    }
+    filteredTableData = [...tableData];
+    updateTableDOM();
+}
+
+function updateTableDOM() {
+    // Collect all keys
+    const keys = new Set();
+    filteredTableData.forEach(i => {
+        if(typeof i === 'object' && i !== null) Object.keys(i).forEach(k => keys.add(k));
+    });
+    const headers = Array.from(keys);
+
+    if (headers.length === 0) {
+        vizContent.innerHTML = '<p>No columns found.</p>';
+        return;
+    }
+
+    // Pagination Calculation
+    const totalRows = filteredTableData.length;
+    const totalPages = Math.ceil(totalRows / rowsPerPage);
+    const startIndex = (currentPage - 1) * rowsPerPage;
+    const endIndex = startIndex + rowsPerPage;
+    const currentSlice = filteredTableData.slice(startIndex, endIndex);
+
+    // Build Table HTML
+    let html = `
+    <div class="table-wrapper">
+        <div class="table-controls">
+            <div class="pagination-controls">
+                <span>Rows per page: </span>
+                <select id="rowsPerPage" onchange="changeRowsPerPage(this.value)">
+                    <option value="5" ${rowsPerPage==5?'selected':''}>5</option>
+                    <option value="10" ${rowsPerPage==10?'selected':''}>10</option>
+                    <option value="25" ${rowsPerPage==25?'selected':''}>25</option>
+                    <option value="100" ${rowsPerPage==100?'selected':''}>100</option>
+                </select>
+                <span> | Total: ${totalRows} rows</span>
+            </div>
+            <div>
+                 <input type="text" class="table-global-search" placeholder="🔍 Global Search..." onkeyup="handleTableSearch(this.value, 'global')">
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table" id="dataTable">
+                <thead>
+                    <tr>
+                        ${headers.map(h => `
+                            <th>
+                                <div class="th-content">
+                                    <span>${h}</span>
+                                    <input type="text" class="column-search" placeholder="Search ${h}..." onkeyup="handleTableSearch(this.value, '${h}')">
+                                </div>
+                            </th>
+                        `).join('')}
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    if (currentSlice.length === 0) {
+        html += '<tr><td colspan="' + headers.length + '" style="text-align:center; padding: 20px;">No matching records found</td></tr>';
+    } else {
+        currentSlice.forEach(item => {
+            if (typeof item !== 'object' || item === null) return;
+            html += '<tr>';
+            headers.forEach(h => {
+                let val = item[h];
+                html += `<td>${formatValueSimple(val)}</td>`;
+            });
+            html += '</tr>';
+        });
+    }
+
+    html += `
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination-footer">
+            <button class="btn-page" onclick="changePage(-1)" ${currentPage === 1 ? 'disabled' : ''}>Prev</button>
+            <span> Page ${currentPage} of ${totalPages || 1} </span>
+            <button class="btn-page" onclick="changePage(1)" ${currentPage === totalPages || totalPages === 0 ? 'disabled' : ''}>Next</button>
+        </div>
+    </div>`;
+    
+    vizContent.innerHTML = html;
+    
+    // Restore focus to input if this was a search update
+    // Note: In a real React/Vue app this is automatic, here it's tricky with innerHTML replacement.
+    // For simplicity, we just re-render. 
+    // Ideally, we'd update only tbody, but for this task, full re-render is acceptable or we use a more complex DOM manipulation.
+    // To fix focus loss on typing: we'll check if there's an active element and try to restore it by ID/attribute if possible, 
+    // but simplified approach is usually acceptable for this scope.
+    // Actually, re-rendering the whole table on every keystroke causes input focus loss. 
+    // Let's optimize: We only re-render if we really need to (pagination change).
+    // For search, we should probably just filter visible rows if no pagination, but with pagination we must re-render slice.
+    // Workaround: We will let the "handleTableSearch" function debounce and re-render.
+}
+
+let searchState = {
+    global: '',
+    columns: {}
+};
+
+function handleTableSearch(val, type) {
+    if (type === 'global') {
+        searchState.global = val.toLowerCase();
+    } else {
+        searchState.columns[type] = val.toLowerCase();
+    }
+    
+    // Apply filters
+    filteredTableData = tableData.filter(item => {
+        // Global Check
+        if (searchState.global) {
+            const rowStr = Object.values(item).map(v => String(v).toLowerCase()).join(' ');
+            if (!rowStr.includes(searchState.global)) return false;
+        }
+
+        // Column Checks
+        for (const [col, searchVal] of Object.entries(searchState.columns)) {
+            if (!searchVal) continue;
+            let itemVal = item[col];
+            // Handle objects for search
+            if (typeof itemVal === 'object' && itemVal !== null) {
+                itemVal = JSON.stringify(itemVal);
+            } else {
+                itemVal = String(itemVal || '');
+            }
+            
+            if (!itemVal.toLowerCase().includes(searchVal)) return false;
+        }
+        return true;
+    });
+
+    currentPage = 1; // Reset to first page on search
+    
+    // We need to re-render to show new results, but we want to keep focus.
+    // Since we destroy DOM with innerHTML, keeping focus is hard.
+    // A simple trick: Just render. The user might have to re-focus or we debounce heavily.
+    // Better: Don't use innerHTML for the whole thing if possible. 
+    // For this assignment, simple re-render is standard, but let's try to restore focus if possible.
+    
+    const activeId = document.activeElement ? document.activeElement : null;
+    
+    updateTableDOM();
+    
+    // Attempt to restore focus (basic)
+    // This is hard because elements are recreated. 
+    // We can match by column index or class.
+    if (type === 'global') {
+        const el = document.querySelector('.table-global-search');
+        if(el) {
+            el.value = searchState.global;
+            el.focus();
+        }
+    } else {
+        // Find input for this column
+        const inputs = document.querySelectorAll('.column-search');
+        // We need to find the index of the column we just typed in
+        // We can just loop and fill values from searchState
+        inputs.forEach((input, idx) => {
+             // Find header name for this input
+             const th = input.closest('th');
+             const headerName = th.querySelector('span').textContent;
+             if (headerName === type) {
+                 input.value = searchState.columns[type];
+                 input.focus();
+             }
+        });
+    }
+    
+    // Restore other inputs values
+    restoreSearchInputs();
+}
+
+function restoreSearchInputs() {
+     const globalEl = document.querySelector('.table-global-search');
+     if(globalEl) globalEl.value = searchState.global;
+
+     const inputs = document.querySelectorAll('.column-search');
+     inputs.forEach(input => {
+         const th = input.closest('th');
+         const headerName = th.querySelector('span').textContent;
+         if (searchState.columns[headerName]) {
+             input.value = searchState.columns[headerName];
+         }
+     });
+}
+
+function changePage(delta) {
+    const totalPages = Math.ceil(filteredTableData.length / rowsPerPage);
+    const newPage = currentPage + delta;
+    if (newPage >= 1 && newPage <= totalPages) {
+        currentPage = newPage;
+        updateTableDOM();
+        restoreSearchInputs();
+    }
+}
+
+function changeRowsPerPage(val) {
+    rowsPerPage = parseInt(val);
+    currentPage = 1;
+    updateTableDOM();
+    restoreSearchInputs();
+}
+
+// 3. Tree View
+function renderTreeView(data, indent) {
+    if (data === null) return '<span class="tree-null">null</span>';
+    if (typeof data === 'string') return `<span class="tree-string">"${data}"</span>`;
+    if (typeof data === 'number') return `<span class="tree-number">${data}</span>`;
+    if (typeof data === 'boolean') return `<span class="tree-boolean">${data}</span>`;
+    
+    if (Array.isArray(data)) {
+        if (data.length === 0) return '<span class="tree-bracket">[]</span>';
+        let html = '<span class="tree-bracket">[</span><div class="tree-node">';
+        data.forEach((item, i) => {
+            html += renderTreeView(item, indent + '  ');
+            if (i < data.length - 1) html += ',';
+            html += '<br>';
+        });
+        html += '</div><span class="tree-bracket">]</span>';
+        return html;
+    }
+    
+    if (typeof data === 'object') {
+        const keys = Object.keys(data);
+        if (keys.length === 0) return '<span class="tree-bracket">{}</span>';
+        let html = '<span class="tree-bracket">{</span><div class="tree-node">';
+        keys.forEach((key, i) => {
+            html += `<span class="tree-key">"${key}"</span>: `;
+            html += renderTreeView(data[key], indent + '  ');
+            if (i < keys.length - 1) html += ',';
+            html += '<br>';
+        });
+        html += '</div><span class="tree-bracket">}</span>';
+        return html;
+    }
+    return String(data);
+}
+
+// 4. KV Map
+function renderKeyValueMap(data) {
+    let html = '<div class="kv-map">';
+    function flatten(obj, prefix = '') {
+        let result = [];
+        for (const [key, value] of Object.entries(obj)) {
+            const fullKey = prefix ? `${prefix}.${key}` : key;
+            if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+                result = result.concat(flatten(value, fullKey));
+            } else {
+                result.push({ key: fullKey, value });
+            }
+        }
+        return result;
+    }
+    const items = Array.isArray(data) ? data : flatten(data);
+    
+    if (Array.isArray(data)) {
+        data.forEach((item, i) => {
+            if (typeof item === 'object') {
+                 Object.entries(item).forEach(([k,v]) => {
+                     html += `<div class="kv-item"><span class="kv-key">[${i}].${k}</span><span class="kv-arrow">→</span><span class="kv-value">${formatValueSimple(v)}</span></div>`;
+                 });
+            } else {
+                 html += `<div class="kv-item"><span class="kv-key">[${i}]</span><span class="kv-arrow">→</span><span class="kv-value">${formatValueSimple(item)}</span></div>`;
+            }
+        });
+    } else {
+        items.forEach(({ key, value }) => {
+            html += `<div class="kv-item"><span class="kv-key">${key}</span><span class="kv-arrow">→</span><span class="kv-value">${formatValueSimple(value)}</span></div>`;
+        });
+    }
+    html += '</div>';
+    return html;
+}
+
+// 5. Charts
+function renderChartView(data) {
+    let html = `
+        <div class="chart-container">
+            <div class="chart-options">
+                 <select class="chart-select" id="chartType" onchange="updateChartType()">
+                    <option value="bar">Bar</option>
+                    <option value="line">Line</option>
+                    <option value="pie">Pie</option>
+                    <option value="doughnut">Doughnut</option>
+                 </select>
+            </div>
+            <canvas id="chartCanvas"></canvas>
+        </div>`;
+    
+    setTimeout(() => createChart(data, 'bar'), 100);
+    return html;
+}
+
+function createChart(data, type) {
+    const ctx = document.getElementById('chartCanvas');
+    if (!ctx) return;
+    
+    // Extract labels and values
+    let labels = [];
+    let values = [];
+    let datasetLabel = 'Data';
+
+    if (Array.isArray(data) && data.length > 0 && typeof data[0] === 'object') {
+        // Assume array of objects, look for label/value pair
+        const keys = Object.keys(data[0]);
+        // Simple heuristic: 1st string is label, 1st number is value
+        const labelKey = keys.find(k => typeof data[0][k] === 'string') || keys[0];
+        const valueKey = keys.find(k => typeof data[0][k] === 'number');
+        
+        if (valueKey) {
+            labels = data.map(d => d[labelKey]);
+            values = data.map(d => d[valueKey]);
+            datasetLabel = valueKey;
+        }
+    } else if (typeof data === 'object') {
+        // Object keys as labels, values as data (if numbers)
+        Object.entries(data).forEach(([k,v]) => {
+            if(typeof v === 'number') {
+                labels.push(k);
+                values.push(v);
+            } else if (typeof v === 'object') {
+                // Nested numbers?
+                const subKeys = Object.keys(v);
+                const subVal = Object.values(v).find(x => typeof x === 'number');
+                if (subVal !== undefined) {
+                    labels.push(k);
+                    values.push(subVal);
+                }
+            }
+        });
+    }
+
+    if (values.length === 0) {
+        // Fallback dummy
+        labels = ['No Numeric Data Found']; 
+        values = [0];
+    }
+
+    const colors = labels.map((_, i) => `hsl(${i * 45}, 70%, 60%)`);
+
+    chartInstance = new Chart(ctx, {
+        type: type,
+        data: {
+            labels: labels,
+            datasets: [{
+                label: datasetLabel,
+                data: values,
+                backgroundColor: colors,
+                borderWidth: 1
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+}
+
+function updateChartType() {
+    const type = document.getElementById('chartType').value;
+    if (chartInstance) {
+        chartInstance.config.type = type;
+        chartInstance.update();
+    }
+}
+
+// 6. Geo Map
+function renderGeoMap(data) {
+    const locations = [];
+    function findLocs(obj) {
+        if (!obj || typeof obj !== 'object') return;
+        if (Array.isArray(obj)) { obj.forEach(findLocs); return; }
+        
+        const lat = obj.lat || obj.latitude || obj.Lat;
+        const lng = obj.lng || obj.lon || obj.longitude || obj.Lng;
+        
+        if (lat && lng) {
+            locations.push({ lat, lng, name: obj.name || 'Location' });
+        }
+        Object.values(obj).forEach(findLocs);
+    }
+    findLocs(data);
+
+    if (locations.length === 0) {
+        document.getElementById('map').innerHTML = '<p style="padding:20px; color:var(--text-secondary)">No coordinates (lat/lng) found.</p>';
+        return;
+    }
+
+    mapInstance = L.map('map').setView([locations[0].lat, locations[0].lng], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapInstance);
+    
+    locations.forEach(loc => {
+        L.marker([loc.lat, loc.lng]).addTo(mapInstance).bindPopup(loc.name);
+    });
+}
+
+// 7. Geometric
+function renderGeometricView(data) {
+    let html = '<div class="geometric-container">';
+    const values = [];
+    
+    function extractNums(obj, p='') {
+        if (typeof obj === 'number') values.push({key: p, val: obj});
+        else if (typeof obj === 'object' && obj !== null) {
+            Object.entries(obj).forEach(([k,v]) => extractNums(v, p?`${p}.${k}`:k));
+        }
+    }
+    extractNums(data);
+
+    if (values.length === 0) return '<p>No numbers to visualize.</p>';
+
+    const max = Math.max(...values.map(v => v.val));
+    values.forEach((item, i) => {
+        const size = Math.max(40, Math.min(150, (item.val / max) * 150));
+        const color = `hsl(${i * 60}, 70%, 60%)`;
+        html += `
+            <div class="geometric-shape">
+                <div class="shape-circle" style="width:${size}px; height:${size}px; background:${color}">
+                    ${Math.round(item.val)}
+                </div>
+                <div class="shape-label">${item.key}</div>
+            </div>`;
+    });
+    html += '</div>';
+    return html;
+}
+
+// 8. Stats
+function renderStatsView(data) {
+    // Basic stats calculation
+    let count = 0, depth = 0;
+    function traverse(o, d) {
+        count++;
+        if (d > depth) depth = d;
+        if (typeof o === 'object' && o !== null) {
+            Object.values(o).forEach(v => traverse(v, d+1));
+        }
+    }
+    traverse(data, 0);
+
+    return `
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-value">${count}</div><div class="stat-label">Total Nodes</div></div>
+            <div class="stat-card"><div class="stat-value">${depth}</div><div class="stat-label">Max Depth</div></div>
+            <div class="stat-card"><div class="stat-value">${JSON.stringify(data).length}</div><div class="stat-label">Char Count</div></div>
+        </div>
+    `;
+}
+
+// --- Exports ---
+function exportToPDF() {
+    if(!currentData) { showMessage('No data to export', 'error'); return; }
+    
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    
+    doc.setFontSize(20);
+    doc.text("JsonBest Report", 10, 10);
+    doc.setFontSize(10);
+    doc.text("Generated on: " + new Date().toLocaleString(), 10, 20);
+
+    const text = JSON.stringify(currentData, null, 2);
+    const splitText = doc.splitTextToSize(text, 190);
+    
+    // Simple text dump for now, or use autoTable if it's an array
+    if(Array.isArray(currentData)) {
+         // Try table
+         const keys = Object.keys(currentData[0] || {});
+         const body = currentData.map(obj => keys.map(k => String(obj[k])));
+         doc.autoTable({
+             head: [keys],
+             body: body,
+             startY: 30
+         });
+    } else {
+        doc.text(splitText, 10, 30);
+    }
+    
+    doc.save("jsonbest-export.pdf");
+}
+
+function exportToExcel() {
+    if(!currentData) { showMessage('No data to export', 'error'); return; }
+    
+    let ws;
+    if(Array.isArray(currentData)) {
+        ws = XLSX.utils.json_to_sheet(currentData);
+    } else {
+        // Wrap in array
+        ws = XLSX.utils.json_to_sheet([currentData]);
+    }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data");
+    XLSX.writeFile(wb, "jsonbest-export.xlsx");
+}
+
+function exportToJSON() {
+    if(!currentData) return;
+    const blob = new Blob([JSON.stringify(currentData, null, 2)], {type: "application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = "data.json";
+    a.click();
+}
+
+// Helpers for nested table logic
+function formatComplexValue(value) {
+    if (value === null) return '<span style="color:var(--text-secondary)">null</span>';
+    if (value === undefined) return '<span style="color:var(--text-secondary)">-</span>';
+    
+    if (typeof value === 'object') {
+        const isArray = Array.isArray(value);
+        const keys = Object.keys(value);
+        const count = isArray ? value.length : keys.length;
+        
+        if (count === 0) return `<span class="type-badge" style="opacity:0.7">${isArray ? '[]' : '{}'} Empty</span>`;
+
+        let label = isArray ? `List (${count})` : `Item {${count}}`;
+        let icon = isArray ? '📚' : '📦';
+        let isNamed = false;
+
+        // Heuristic for better name
+        if (!isArray) {
+            // Priority keys for naming
+            const nameKeys = ['name', 'title', 'label', 'id', 'code', 'slug', 'type', 'category', 'username', 'email'];
+            // Find first matching key (case-insensitive)
+            const actualKey = keys.find(k => nameKeys.includes(k.toLowerCase()));
+            
+            if (actualKey) {
+                const val = value[actualKey];
+                if (val && (typeof val === 'string' || typeof val === 'number')) {
+                    let strVal = String(val);
+                    if (strVal.length > 25) strVal = strVal.substring(0, 22) + '...';
+                    label = strVal;
+                    isNamed = true;
+                    // Change icon for named items
+                    if(actualKey.toLowerCase().includes('name') || actualKey.toLowerCase() === 'user') icon = '👤';
+                    else if(actualKey.toLowerCase() === 'id') icon = '🔖';
+                    else icon = '🏷️';
+                }
+            }
+        }
+
+        // Generate a unique ID for toggle
+        const id = 'nested-' + Math.random().toString(36).substr(2, 9);
+        
+        // Return a container with toggle button and hidden content
+        return `
+            <div class="complex-cell">
+                <div class="summary-container" onclick="toggleNested('${id}', this)" title="${isArray ? 'Array' : 'Object'} with ${count} items">
+                    <button class="btn-expand" id="btn-${id}">▶</button>
+                    <span class="type-badge ${isNamed ? 'named' : ''}">
+                        <span class="badge-icon">${icon}</span> 
+                        <span class="badge-text">${label}</span>
+                        ${isNamed ? `<span class="badge-count"> {${count}}</span>` : ''}
+                    </span>
+                </div>
+                <div id="${id}" class="nested-container hidden">
+                    ${generateNestedHTML(value)}
+                </div>
+            </div>
+        `;
+    }
+    return String(value);
+}
+
+function generateNestedHTML(data) {
+    // If it's an array of objects, use a table
+    if (Array.isArray(data)) {
+        if (data.length > 0 && typeof data[0] === 'object' && data[0] !== null) {
+            // Table for array of objects
+            const keys = new Set();
+            data.forEach(item => Object.keys(item).forEach(k => keys.add(k)));
+            const headers = Array.from(keys);
+            
+            let html = '<table class="nested-table"><thead><tr>';
+            headers.forEach(h => html += `<th>${h}</th>`);
+            html += '</tr></thead><tbody>';
+            
+            data.forEach(row => {
+                html += '<tr>';
+                headers.forEach(h => {
+                    html += `<td>${formatComplexValue(row[h])}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            return html;
+        } else {
+            // Simple list for array of primitives
+            let html = '<table class="nested-table"><tbody>';
+            data.forEach((val, idx) => {
+                html += `<tr><td style="width:30px;color:var(--text-secondary)">${idx}</td><td>${formatComplexValue(val)}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            return html;
+        }
+    } else {
+        // Check if it is a "Map" of objects (values are consistent objects)
+        const values = Object.values(data);
+        const keys = Object.keys(data);
+        
+        // Relaxed Heuristic: If ANY value is an object (non-array), treat as potentially a Map Table
+        // We will collect all keys from all object-values.
+        const objectValues = values.filter(v => typeof v === 'object' && v !== null && !Array.isArray(v));
+        
+        if (objectValues.length > 0) {
+             // It has some object children. Let's try to display as a Matrix.
+             // We inject the key as the first column.
+             const tableRows = keys.map(k => {
+                 const val = data[k];
+                 if (typeof val === 'object' && val !== null && !Array.isArray(val)) {
+                     return { __key__: k, ...val };
+                 } else {
+                     return { __key__: k, _primitive_value_: val };
+                 }
+             });
+             
+            const colKeys = new Set();
+            colKeys.add('__key__'); 
+            
+            // Collect keys only from the object items
+            objectValues.forEach(item => Object.keys(item).forEach(k => colKeys.add(k)));
+            
+            // If we have mixed primitives, add a column for them
+            if (objectValues.length < values.length) {
+                colKeys.add('_primitive_value_');
+            }
+
+            const headers = Array.from(colKeys).filter(k => k !== '_primitive_value_' || objectValues.length < values.length);
+            
+            let html = '<table class="nested-table"><thead><tr>';
+            headers.forEach(h => {
+                let label = h;
+                if (h === '__key__') label = '(Key)';
+                if (h === '_primitive_value_') label = 'Value';
+                html += `<th>${label}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            
+            tableRows.forEach(row => {
+                html += '<tr>';
+                headers.forEach(h => {
+                    let val;
+                    if (h === '_primitive_value_') {
+                        val = row._primitive_value_;
+                    } else {
+                        val = row[h];
+                    }
+                    html += `<td>${formatComplexValue(val)}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            return html;
+        }
+
+        // Fallback: Object - Key/Value table
+        let html = '<table class="nested-table"><tbody>';
+        Object.entries(data).forEach(([k, v]) => {
+            html += `<tr><th style="width:30%">${k}</th><td>${formatComplexValue(v)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        return html;
+    }
+}
+
+// Global function for toggle
+window.toggleNested = function(id, headerEl) {
+    const el = document.getElementById(id);
+    const btn = headerEl.querySelector('.btn-expand');
+    if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        btn.classList.add('expanded');
+    } else {
+        el.classList.add('hidden');
+        btn.classList.remove('expanded');
+    }
+    // Prevent bubbling if needed, though click is on container
+    if(window.event) window.event.stopPropagation();
+}
+
+function formatValueSimple(value) {
+    // Upgraded to use the complex formatter
+    return formatComplexValue(value);
+}
+
+function getType(value) {
+    if (value === null) return 'null';
+    if (Array.isArray(value)) return `Array(${value.length})`;
+    return typeof value;
+}
+
+function syntaxHighlight(json) {
+    json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+        let cls = 'tree-number';
+        if (/^"/.test(match)) {
+            if (/:$/.test(match)) {
+                cls = 'tree-key';
+            } else {
+                cls = 'tree-string';
+            }
+        } else if (/true|false/.test(match)) {
+            cls = 'tree-boolean';
+        } else if (/null/.test(match)) {
+            cls = 'tree-null';
+        }
+        return '<span class="' + cls + '">' + match + '</span>';
+    });
+}
+    </script>
+</body>
+</html>
