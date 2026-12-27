@@ -7,7 +7,7 @@ const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'publi
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((\/[^)\s]*|https:[^)\s]+)\)/g, (_, t, h) => `<a href="${h}"${h[0] === '/' ? '' : ' rel="noopener"'}>${t}</a>`);
 const v = f => `/assets/${f}?v=${createHash('md5').update(fs.readFileSync(path.join(OUT, 'assets', f))).digest('hex').slice(0, 8)}`;
-fs.writeFileSync(path.join(OUT, 'assets/app.js'), fs.readFileSync(path.join(OUT, 'assets/app.js'), 'utf8').replace(/from '\.\/core\.js[^']*'/, `from '.${v('core.js').slice(7)}'`));
+fs.writeFileSync(path.join(OUT, 'assets/app.js'), fs.readFileSync(path.join(OUT, 'assets/app.js'), 'utf8').replace(/from '\.\/(core|levels)\.js[^']*'/g, (_, f) => `from '.${v(f + '.js').slice(7)}'`));
 const body = b => b.map(([k, x]) => k === 'h' ? `<h2>${rich(x)}</h2>` : k === 'p' ? `<p>${rich(x)}</p>` : k === 'code' ? `<pre class="code" tabindex="0">${esc(x)}</pre>` : `<ul>${x.map(i => `<li>${rich(i)}</li>`).join('')}</ul>`).join('\n');
 const LOGO = '<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#ffd938"/><path d="M14 8c-3 0-4 1.200-4 4v2c0 2-.8 3-2.500 3 1.700 0 2.500 1 2.500 3v2c0 2.800 1 4 4 4M20 8c3 0 4 1.200 4 4v2c0 2 .8 3 2.500 3-1.700 0-2.500 1-2.500 3v2c0 2.800-1 4-4 4" fill="none" stroke="#14171c" stroke-width="2.800" stroke-linecap="round"/></svg>';
 
@@ -34,7 +34,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a class="logo" href="/">${LOGO}json.best</a><nav aria-label="Tools">${nav}</nav></div></header>
+<header><div class="wrap bar"><a class="logo" href="/">${LOGO}json.best</a><nav aria-label="Tools">${nav}</nav><details class="menu right phone"><summary>${TOOLS.find(t => t.path === p.path)?.nav || 'Tools'}</summary><div>${nav}</div></details></div></header>
 <main id="main">
 ${main}
 </main>
@@ -50,15 +50,17 @@ const btn = (id, t, need, cls = '') => `<button type="button" data-do="${id}"${n
 function tool(t) {
   const two = t.mode === 'diff', indent = '<label class="pick">Indent <select id="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tabs</option></select></label>', sep = '<label class="pick">Between columns <select id="sep"><option value="comma">Comma</option><option value="semicolon">Semicolon</option><option value="tab">Tab</option></select></label>';
   const main = { view: btn('format', 'Format', 0, 'main'), format: btn('format', 'Format', 0, 'main') + btn('minify', 'Minify'), validate: btn('repair', 'Repair', 0, 'main'), repair: btn('copy', 'Copy the repaired JSON', 1, 'main'), csv: btn('csv', 'Save CSV', 1, 'main'), excel: btn('xlsx', 'Save Excel', 1, 'main'), diff: btn('swap', 'Swap sides', 0, 'main') }[t.mode];
-  const sample = t.mode === 'view' ? `<details class="menu"><summary>Examples</summary><div>${[['shop', 'Coffee shop orders'], ['sales', 'Sales for a chart'], ['places', 'Places for a map'], ['broken', 'Broken JSON from an AI']].map(([s, n]) => `<button type="button" data-do="sample" data-sample="${s}">${n}</button>`).join('')}</div></details>` : `<button type="button" data-do="sample" data-sample="${t.start}">Example</button>`;
-  const tabs = two ? '' : `<div class="tabs" role="tablist" aria-label="View">${(t.mode === 'csv' ? [['csv', 'CSV'], ['table', 'Table'], ['tree', 'Tree']] : t.mode === 'view' ? [['tree', 'Tree'], ['table', 'Table'], ['chart', 'Chart'], ['map', 'Map'], ['text', 'Text'], ['stats', 'Numbers']] : t.mode === 'excel' ? [['table', 'Table'], ['tree', 'Tree'], ['text', 'Text']] : [['text', 'Text'], ['tree', 'Tree'], ['table', 'Table']]).map(([a, b]) => tab(a, b, t.view)).join('')}</div>`;
+  const sample = t.mode === 'view' ? `<details class="menu"><summary>Examples</summary><div>${[['deep', 'Company with many levels'], ['shop', 'Simple orders'], ['sales', 'Sales for a chart'], ['places', 'Places for a map'], ['broken', 'Broken JSON from an AI']].map(([s, n]) => `<button type="button" data-do="sample" data-sample="${s}">${n}</button>`).join('')}</div></details>` : `<button type="button" data-do="sample" data-sample="${t.start}">Example</button>`;
+  const tabs = two ? '' : `<div class="tabs" role="tablist" aria-label="View">${(t.mode === 'csv' ? [['csv', 'CSV'], ['table', 'Table'], ['tree', 'Tree']] : t.mode === 'view' ? [['table', 'Table'], ['tree', 'Tree'], ['chart', 'Chart'], ['map', 'Map'], ['text', 'Text'], ['stats', 'Numbers']] : t.mode === 'excel' ? [['table', 'Table'], ['tree', 'Tree'], ['text', 'Text']] : [['text', 'Text'], ['tree', 'Tree'], ['table', 'Table']]).map(([a, b]) => tab(a, b, t.view)).join('')}</div>`;
   const down = two ? btn('copy', 'Copy result', 1) : `${t.mode === 'repair' ? '' : btn('copy', 'Copy', 1)}<details class="menu right"><summary>Save as</summary><div>${btn('json', 'JSON file', 1)}${btn('csv', 'CSV file', 1)}${btn('xlsx', 'Excel file', 1)}${btn('pdf', 'Print or PDF', 1)}</div></details>`;
   const faq = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   page(t, `<section class="wrap top"><h1>${t.h1}</h1><p class="lead">${t.lead}</p></section>
 <section class="tool wrap" id="tool" data-mode="${t.mode}" data-view="${t.view}" data-start="${t.start}" aria-label="${t.h1}">
-<div class="pane"><div class="tools">${main}${sample}${btn('open', 'Open file')}${btn('clear', 'Clear')}${['format', 'repair'].includes(t.mode) ? indent : ''}${t.mode === 'csv' ? sep : ''}</div>
+<div class="switch"><button type="button" data-pane-to="in" aria-pressed="false">${two ? 'Both files' : 'Your JSON'}</button><button type="button" data-pane-to="out" aria-pressed="true">Result</button>${two ? '' : '<button type="button" class="main" data-do="paste">Paste</button>'}</div>
+<div class="pane left"><div class="tools">${main}${sample}${btn('open', 'Open file')}${btn('clear', 'Clear')}${['format', 'repair'].includes(t.mode) ? indent : ''}${t.mode === 'csv' ? sep : ''}</div>
 <label class="hidden" for="in">${two ? 'The old JSON' : 'Your JSON'}</label><textarea id="in" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="${two ? 'Old JSON' : 'Paste JSON here, or drop a file'}"></textarea>${two ? '<label class="hidden" for="in2">The new JSON</label><textarea id="in2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="New JSON"></textarea>' : ''}</div>
-<div class="pane"><div class="tools">${tabs}<span class="end">${down}</span></div><p class="msg" id="msg" role="status">Loading</p><div class="out" id="out"></div></div>
+<div id="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Move the line between the two sides" aria-valuemin="20" aria-valuemax="75" aria-valuenow="38"></div>
+<div class="pane right"><div class="tools">${tabs}<span class="end">${down}</span></div><p class="msg" id="msg" role="status">Loading</p><div class="out" id="out"></div></div>
 <input type="file" id="file" accept=".json,.txt,.jsonl,.ndjson,.geojson,application/json,text/plain" hidden></section>
 <article class="wrap text">${body(t.body)}<h2>Questions</h2>${faq}
 <h2>More JSON tools</h2><ul class="more">${TOOLS.filter(x => x !== t).map(x => `<li><a href="${x.path}">${x.h1}</a> <span>${x.lead}</span></li>`).join('')}</ul></article>`, 'tool', [

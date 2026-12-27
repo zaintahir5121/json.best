@@ -1,8 +1,10 @@
 import { bigNumbers, check, csv, diff, duplicates, format, minify, places, repair, series, stats, table, where, xlsx } from './core.js?v=68a8ca00';
+import { levels } from './levels.js?v=aa0818cb';
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 /* Everything from the user's JSON enters the page as text, never as HTML. Nothing is sent to a server. */
 const root = $('#tool'), mode = root.dataset.mode, input = $('#in'), second = $('#in2'), out = $('#out'), msg = $('#msg');
 const SAMPLES = {
+  deep: JSON.stringify({ company: 'Kedai Kopi', country: 'Malaysia', branches: [{ name: 'Bukit Bintang', open: true, manager: { name: 'Aisyah', phone: '+60 3-0000 0001', languages: ['Malay', 'English'] }, orders: [{ id: 1001, customer: { name: 'Daniel', address: { street: 'Jalan Ampang', city: 'Kuala Lumpur' } }, items: [{ name: 'Latte', price: 12.5, extras: ['oat milk', 'extra shot'] }, { name: 'Kaya toast', price: 6, extras: [] }], paid: true }, { id: 1002, customer: { name: 'Mei', address: { street: 'Jalan Imbi', city: 'Kuala Lumpur' } }, items: [{ name: 'White coffee', price: 8, extras: ['less sugar'] }], paid: false }] }, { name: 'George Town', open: true, manager: { name: 'Arjun', phone: '+60 4-0000 0002', languages: ['Tamil', 'Malay', 'English'] }, orders: [{ id: 2001, customer: { name: 'Siti', address: { street: 'Lebuh Chulia', city: 'Penang' } }, items: [{ name: 'Long black', price: 9, extras: [] }, { name: 'Egg tart', price: 4.5, extras: [] }], paid: true }] }, { name: 'Ipoh', open: false, manager: null, orders: [] }] }, null, 2),
   shop: JSON.stringify({ shop: 'Kedai Kopi', open: true, orders: [{ id: 1001, customer: { name: 'Aisyah', city: 'Kuala Lumpur' }, items: ['latte', 'kaya toast'], total: 18.5, paid: true }, { id: 1002, customer: { name: 'Daniel', city: 'Penang' }, items: ['long black'], total: 9, paid: true }, { id: 1003, customer: { name: 'Mei', city: 'Ipoh' }, items: ['white coffee', 'egg tart', 'egg tart'], total: 21.2, paid: false }, { id: 1004, customer: { name: 'Arjun', city: 'Johor Bahru' }, items: ['teh tarik'], total: 4.5, paid: true }] }, null, 2),
   broken: "Here is the data you asked for:\n```json\n{\n  // customer record\n  'name': 'Aisyah',\n  city: 'Kuala Lumpur',\n  \"site\": \"https://example.com/a?b=1\",\n  \"active\": True,\n  \"tags\": [\"new\", \"vip\",],\n  \"note\": \"she said \"call me\" today\"\n```",
   invalid: '{\n  "name": "Aisyah",\n  "age": 31,\n  "tags": ["new", "vip"],\n  "active": true,\n}',
@@ -11,10 +13,11 @@ const SAMPLES = {
   before: '{\n  "name": "api",\n  "version": "1.4.0",\n  "limits": { "rate": 100, "burst": 20 },\n  "regions": ["kl", "sg"]\n}',
   after: '{\n  "name": "api",\n  "version": "1.5.0",\n  "limits": { "rate": 250, "burst": 20 },\n  "regions": ["kl", "sg", "tokyo"],\n  "beta": true\n}',
 };
-let data, valid = false, view = root.dataset.view, chart, map, page = 0, sort = null, find = '';
+let nested = true, data, valid = false, view = root.dataset.view, chart, map, page = 0, sort = null, find = '';
 const kb = n => n < 1024 ? `${n} bytes` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(2)} MB`;
-const say = (kind, text, pos) => { msg.className = 'msg ' + kind; msg.replaceChildren(el('span', '', text)); if (pos != null) { const b = el('button', 'text', 'Show me'); b.type = 'button'; b.onclick = () => jump(pos); msg.append(b); } };
-function jump(pos) { const { line } = where(input.value, pos); input.focus(); input.setSelectionRange(pos, Math.min(input.value.length, pos + 1)); input.scrollTop = Math.max(0, (line - 4) * parseFloat(getComputedStyle(input).lineHeight)); }
+const say = (kind, text, pos) => { msg.className = 'msg ' + kind; root.dataset.state = kind; msg.replaceChildren(el('span', '', text)); if (pos != null) { const b = el('button', 'text', 'Show me'); b.type = 'button'; b.onclick = () => jump(pos); msg.append(b); } };
+const pane = p => { root.dataset.pane = p; root.querySelectorAll('[data-pane-to]').forEach(b => b.setAttribute('aria-pressed', b.dataset.paneTo === p)); };
+function jump(pos) { pane('in'); const { line } = where(input.value, pos); input.focus(); input.setSelectionRange(pos, Math.min(input.value.length, pos + 1)); input.scrollTop = Math.max(0, (line - 4) * parseFloat(getComputedStyle(input).lineHeight)); }
 
 /* ---------- reading ---------- */
 function read() {
@@ -54,13 +57,23 @@ function paint(p, text) {
   for (const m of text.matchAll(/("(?:[^"\\]|\\.)*")(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) { f.append(text.slice(last, m.index)); if (m[1]) { f.append(el('span', m[2] ? 'k' : 's', m[1])); if (m[2]) f.append(m[2]); } else f.append(el('span', /[tfn]/.test(m[0][0]) ? 'b' : 'n', m[0])); last = m.index + m[0].length; }
   f.append(text.slice(last)); p.append(f);
 }
+/* the two kinds of table */
+const kind = () => { const d = el('div', 'kind'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Kind of table'); for (const [n, t] of [[true, 'With levels'], [false, 'Flat']]) { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', nested === n); b.onclick = () => { nested = n; draw(); }; d.append(b); } return d; };
 const VIEWS = {
   text: () => code(mode === 'repair' ? fixedText : format(input.value, indent())),
   csv: () => code(csv(data, sep())),
   tree: () => { const d = el('div', 'tree'); d.append(node(data, null, '$', 0)); out.replaceChildren(d); },
   table: () => {
+    if (!nested) return VIEWS.flat();
+    const box = el('div', 'tablebox'), top = el('div', 'tabletop'), q = el('input'), wrap = el('div', 'scroll'); wrap.tabIndex = 0; q.type = 'search'; q.placeholder = 'Search the rows'; q.setAttribute('aria-label', 'Search the rows'); q.value = find;
+    let tree; const fill = () => { tree = levels(data, { find, onPath: async p => { if (await copy(p)) say('good', `Copied the path ${p}`); } }); wrap.replaceChildren(tree); };
+    const all = (t, on) => { const b = el('button', 'text', t); b.type = 'button'; b.onclick = () => { if (!tree.setAll(on)) say('warn', 'Opened the first 400 levels. Open more by hand, so that the page stays fast.'); }; return b; };
+    let wait; q.oninput = () => { find = q.value; clearTimeout(wait); wait = setTimeout(fill, 180); }; fill();
+    top.append(q, kind(), all('Open all', true), all('Close all', false)); box.append(top, wrap); out.replaceChildren(box);
+  },
+  flat: () => {
     const t = table(data), PER = 50, box = el('div', 'tablebox'), top = el('div', 'tabletop'), q = el('input'); q.type = 'search'; q.placeholder = 'Search the rows'; q.setAttribute('aria-label', 'Search the rows'); q.value = find;
-    const info = el('span'), wrap = el('div', 'scroll'), foot = el('div', 'tablefoot'); wrap.tabIndex = 0; top.append(q, info); box.append(top, wrap, foot); out.replaceChildren(box);
+    const info = el('span'), wrap = el('div', 'scroll'), foot = el('div', 'tablefoot'); wrap.tabIndex = 0; top.append(q, kind(), info); box.append(top, wrap, foot); out.replaceChildren(box);
     const fill = () => {
       let rows = t.rows; const f = find.trim().toLowerCase(); if (f) rows = rows.filter(r => t.cols.some(c => String(r[c] ?? '').toLowerCase().includes(f)));
       if (sort) { const { c, up } = sort; rows = [...rows].sort((a, b) => { const x = a[c], y = b[c]; if (x == null || y == null) return (x == null) - (y == null); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * (up ? 1 : -1); }); }
@@ -117,14 +130,23 @@ const DO = {
   clear: () => { input.value = ''; if (second) second.value = ''; read(); input.focus(); }, copy: async b => { if (await copy(result())) { const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => { b.textContent = t; }, 1600); } },
   json: () => save(mode === 'repair' ? fixedText : format(input.value, indent()), 'data.json', 'application/json'), csv: () => save('\ufeff' + csv(data, sep()), 'data.csv', 'text/csv;charset=utf-8'), xlsx: () => save(xlsx(data), 'data.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
   pdf: () => { const t = table(data), box = el('div'); box.id = 'print'; const tb = el('table'), h = el('tr'); t.cols.forEach(c => h.append(el('th', '', c))); const th = el('thead'); th.append(h); tb.append(th); const b = el('tbody'); t.rows.slice(0, 5000).forEach(r => { const tr = el('tr'); t.cols.forEach(c => tr.append(el('td', '', r[c] == null ? '' : String(r[c])))); b.append(tr); }); tb.append(b); box.append(tb); document.body.append(box); document.body.classList.add('printing'); addEventListener('afterprint', () => { box.remove(); document.body.classList.remove('printing'); }, { once: true }); print(); },
-  open: () => $('#file').click(), sample: b => { input.value = SAMPLES[b.dataset.sample]; if (second) second.value = SAMPLES.after; read(); }, swap: () => { [input.value, second.value] = [second.value, input.value]; read(); },
+  open: () => $('#file').click(),
+  paste: async () => { try { const t = await navigator.clipboard.readText(); if (!t.trim()) throw 0; input.value = t; pane('out'); read(); } catch { pane('in'); input.focus(); input.select(); say('', 'Press and hold in the box, and choose Paste.'); } }, sample: b => { pane('out'); input.value = SAMPLES[b.dataset.sample]; if (second) second.value = SAMPLES.after; read(); }, swap: () => { [input.value, second.value] = [second.value, input.value]; read(); },
 };
-root.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) { DO[b.dataset.do](b); b.closest('details.menu')?.removeAttribute('open'); return; } const t = e.target.closest('[role=tab]'); if (t) { view = t.dataset.view; draw(); } });
+root.addEventListener('click', e => { const s = e.target.closest('[data-pane-to]'); if (s) { pane(s.dataset.paneTo); if (s.dataset.paneTo === 'out' && valid && (view === 'chart' || view === 'map')) draw(); return; } const b = e.target.closest('[data-do]'); if (b) { DO[b.dataset.do](b); b.closest('details.menu')?.removeAttribute('open'); return; } const t = e.target.closest('[role=tab]'); if (t) { view = t.dataset.view; draw(); } });
 root.querySelector('[role=tablist]')?.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const all = [...e.currentTarget.children], n = all[(all.findIndex(x => x.dataset.view === view) + d + all.length) % all.length]; view = n.dataset.view; n.focus(); draw(); });
 let timer; const later = () => { clearTimeout(timer); timer = setTimeout(read, input.value.length > 5e5 ? 700 : 160); }; input.addEventListener('input', later); second?.addEventListener('input', later); for (const id of ['#indent', '#sep']) $(id)?.addEventListener('change', read);
-async function load(f, into = input) { if (!f) return; if (f.size > 60e6) { say('warn', 'This file is larger than 60 MB. That is too much for a browser page.'); return; } into.value = await f.text(); read(); }
+async function load(f, into = input) { if (!f) return; if (f.size > 60e6) { say('warn', 'This file is larger than 60 MB. That is too much for a browser page.'); return; } into.value = await f.text(); if (mode !== 'diff') pane('out'); read(); }
 $('#file').onchange = e => { load(e.target.files[0]); e.target.value = ''; };
 for (const box of [input, second].filter(Boolean)) { box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('drop'); }); box.addEventListener('dragleave', () => box.classList.remove('drop')); box.addEventListener('drop', e => { box.classList.remove('drop'); if (e.dataTransfer.files[0]) { e.preventDefault(); load(e.dataTransfer.files[0], box); } }); }
 document.addEventListener('click', e => { document.querySelectorAll('details.menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
 if (mode !== 'diff') { try { input.value = input.value || sessionStorage.getItem('json') || ''; } catch { /* private mode */ } } if (!input.value && root.dataset.start) input.value = SAMPLES[root.dataset.start]; if (second && !second.value) second.value = SAMPLES.after;
 read();
+pane('out');
+/* drag the line between the two sides, or use the arrow keys on it */
+const line = $('#split');
+if (line) {
+  const set = v => { v = Math.min(75, Math.max(20, v)); root.style.setProperty('--left', v + '%'); line.setAttribute('aria-valuenow', Math.round(v)); };
+  line.addEventListener('pointerdown', e => { line.setPointerCapture(e.pointerId); const r = root.getBoundingClientRect(), go = m => set((m.clientX - r.left) / r.width * 100); line.addEventListener('pointermove', go); line.addEventListener('lostpointercapture', () => { line.removeEventListener('pointermove', go); map?.invalidateSize(); }, { once: true }); });
+  line.addEventListener('keydown', e => { const d = { ArrowLeft: -3, ArrowRight: 3 }[e.key]; if (d) { e.preventDefault(); set(+line.getAttribute('aria-valuenow') + d); } });
+}
