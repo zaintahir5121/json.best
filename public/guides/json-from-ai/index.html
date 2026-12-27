@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Get Reliable JSON from ChatGPT and Other AI | json.best</title>
+<meta name="description" content="Why language models return broken JSON, and five practical steps: structured output, a small schema, validation, repair and one retry.">
+<link rel="canonical" href="https://json.best/guides/json-from-ai/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="json.best"><meta property="og:title" content="How to Get Reliable JSON from ChatGPT and Other AI | json.best"><meta property="og:description" content="Why language models return broken JSON, and five practical steps: structured output, a small schema, validation, repair and one retry."><meta property="og:url" content="https://json.best/guides/json-from-ai/"><meta property="og:image" content="https://json.best/assets/share.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=561c2cfd">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://json.best/#site","url":"https://json.best/","name":"json.best","publisher":{"@type":"Person","@id":"https://zainabbastahir.com/#zain","name":"Zain Abbas Tahir","url":"https://zainabbastahir.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"json.best","item":"https://json.best/"},{"@type":"ListItem","position":2,"name":"How to get reliable JSON from an AI model","item":"https://json.best/guides/json-from-ai/"}]},{"@type":"Article","headline":"How to get reliable JSON from an AI model","description":"Why language models return broken JSON, and five practical steps: structured output, a small schema, validation, repair and one retry.","datePublished":"2026-12-27","dateModified":"2026-12-27","image":"https://json.best/assets/share.png","author":{"@type":"Person","name":"Zain Abbas Tahir","url":"https://zainabbastahir.com/"},"mainEntityOfPage":"https://json.best/guides/json-from-ai/"}]}</script>
+<script async src="/assets/site.js?v=30d8ca93" data-ga="G-NBRHS1STBK"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="logo" href="/"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#ffd938"/><path d="M14 8c-3 0-4 1.200-4 4v2c0 2-.8 3-2.500 3 1.700 0 2.500 1 2.500 3v2c0 2.800 1 4 4 4M20 8c3 0 4 1.200 4 4v2c0 2 .8 3 2.500 3-1.700 0-2.500 1-2.500 3v2c0 2.800-1 4-4 4" fill="none" stroke="#14171c" stroke-width="2.800" stroke-linecap="round"/></svg>json.best</a><nav aria-label="Tools"><a href="/">Viewer</a><a href="/json-formatter/">Formatter</a><a href="/json-validator/">Validator</a><a href="/json-repair/">Repair</a><a href="/json-to-csv/">To CSV</a><a href="/json-to-excel/">To Excel</a><a href="/json-diff/">Compare</a></nav></div></header>
+<main id="main">
+<article class="wrap text guide"><p class="crumb"><a href="/">json.best</a> / <a href="/guides/">Guides</a></p><h1>How to get reliable JSON from an AI model</h1><p class="lead">An AI answer that looks like JSON is not always JSON. These five steps make it safe for your program.</p><p class="by">By <a href="/about/">Zain Abbas Tahir</a>, 27 December 2026</p><h2>What goes wrong</h2>
+<ul><li>A friendly sentence before or after the data</li><li>A code block with three backticks around it</li><li>An answer that stops in the middle, because it reached the token limit</li><li>Quotes inside text that are not escaped</li><li>Correct JSON with the wrong names or types, such as &quot;price&quot;: &quot;12 dollars&quot;</li></ul>
+<h2>1. Use structured output if the API has it</h2>
+<p>Several AI services let you send a JSON Schema with your request, and then limit the answer to that shape. The feature has names such as &quot;structured outputs&quot; or &quot;JSON schema mode&quot;. It is far more reliable than the words &quot;answer only in JSON&quot; in your prompt.</p>
+<h2>2. Keep the shape small and flat</h2>
+<p>Ask for five clear fields and not for thirty nested ones. Give each field a name that explains itself, and say what to do when the value is unknown, for example null. Otherwise the model may invent one.</p>
+<pre class="code" tabindex="0">{
+  &quot;customer&quot;: &quot;text&quot;,
+  &quot;total&quot;: &quot;number, or null if it is not written&quot;,
+  &quot;currency&quot;: &quot;three letters, such as MYR&quot;
+}</pre>
+<h2>3. Always validate</h2>
+<p>Parse the answer, and then check the names and types with a schema library, such as Zod in TypeScript or Pydantic in Python. Structured output gives you the right shape. It does not promise that the values are true.</p>
+<h2>4. Repair small problems, and only small ones</h2>
+<p>A missing bracket or a comment can be repaired automatically. You can see what a repair does in the <a href="/json-repair/">JSON repair tool</a>. If the text was cut off, do not trust the last item: a price of 1200 may have lost its last digits.</p>
+<h2>5. Retry once, with the error</h2>
+<p>Send the model its own answer together with the exact error message, and ask for a corrected version. One retry solves most cases. If the second answer also fails, stop, write it to your log and let a person look at it. An endless loop costs money and rarely helps.</p>
+<h2>Give it enough room</h2>
+<p>If answers often stop in the middle, raise the maximum number of output tokens, or ask for fewer items per request. Many APIs also tell you why the answer ended, in a field such as finish_reason or stop_reason. Check it before you parse the text.</p></article>
+</main>
+<footer><div class="wrap foot"><div><p class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#ffd938"/><path d="M14 8c-3 0-4 1.200-4 4v2c0 2-.8 3-2.500 3 1.700 0 2.500 1 2.500 3v2c0 2.800 1 4 4 4M20 8c3 0 4 1.200 4 4v2c0 2 .8 3 2.500 3-1.700 0-2.500 1-2.500 3v2c0 2.800-1 4-4 4" fill="none" stroke="#14171c" stroke-width="2.800" stroke-linecap="round"/></svg>json.best</p><p>Free JSON tools that run in your browser. Your data is never uploaded.</p></div><nav aria-label="Guides"><strong>Guides</strong><a href="/guides/common-json-errors/">Common JSON errors</a><a href="/guides/json-from-ai/" aria-current="page">Reliable JSON from AI</a><a href="/guides/json-vs-csv/">JSON or CSV?</a><a href="/guides/what-is-json/">What is JSON?</a></nav><nav aria-label="About"><strong>About</strong><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>
+</body>
+</html>

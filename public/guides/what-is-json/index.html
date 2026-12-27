@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is JSON? A Simple Explanation with Examples | json.best</title>
+<meta name="description" content="JSON explained in plain English: the six types of values, the rules, where it is used and how to read a JSON file for the first time.">
+<link rel="canonical" href="https://json.best/guides/what-is-json/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="json.best"><meta property="og:title" content="What Is JSON? A Simple Explanation with Examples | json.best"><meta property="og:description" content="JSON explained in plain English: the six types of values, the rules, where it is used and how to read a JSON file for the first time."><meta property="og:url" content="https://json.best/guides/what-is-json/"><meta property="og:image" content="https://json.best/assets/share.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=561c2cfd">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://json.best/#site","url":"https://json.best/","name":"json.best","publisher":{"@type":"Person","@id":"https://zainabbastahir.com/#zain","name":"Zain Abbas Tahir","url":"https://zainabbastahir.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"json.best","item":"https://json.best/"},{"@type":"ListItem","position":2,"name":"What is JSON? A simple explanation","item":"https://json.best/guides/what-is-json/"}]},{"@type":"Article","headline":"What is JSON? A simple explanation","description":"JSON explained in plain English: the six types of values, the rules, where it is used and how to read a JSON file for the first time.","datePublished":"2026-12-27","dateModified":"2026-12-27","image":"https://json.best/assets/share.png","author":{"@type":"Person","name":"Zain Abbas Tahir","url":"https://zainabbastahir.com/"},"mainEntityOfPage":"https://json.best/guides/what-is-json/"}]}</script>
+<script async src="/assets/site.js?v=30d8ca93" data-ga="G-NBRHS1STBK"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="logo" href="/"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#ffd938"/><path d="M14 8c-3 0-4 1.200-4 4v2c0 2-.8 3-2.500 3 1.700 0 2.500 1 2.500 3v2c0 2.800 1 4 4 4M20 8c3 0 4 1.200 4 4v2c0 2 .8 3 2.500 3-1.700 0-2.500 1-2.500 3v2c0 2.800-1 4-4 4" fill="none" stroke="#14171c" stroke-width="2.800" stroke-linecap="round"/></svg>json.best</a><nav aria-label="Tools"><a href="/">Viewer</a><a href="/json-formatter/">Formatter</a><a href="/json-validator/">Validator</a><a href="/json-repair/">Repair</a><a href="/json-to-csv/">To CSV</a><a href="/json-to-excel/">To Excel</a><a href="/json-diff/">Compare</a></nav></div></header>
+<main id="main">
+<article class="wrap text guide"><p class="crumb"><a href="/">json.best</a> / <a href="/guides/">Guides</a></p><h1>What is JSON? A simple explanation</h1><p class="lead">JSON is a way to write data as text, so that different programs can read it.</p><p class="by">By <a href="/about/">Zain Abbas Tahir</a>, 27 December 2026</p><p>The letters stand for JavaScript Object Notation. It started in the world of JavaScript, but today almost every programming language can read and write it. When a weather app asks a server for the temperature, the answer is very often JSON.</p>
+<h2>Your first JSON</h2>
+<pre class="code" tabindex="0">{
+  &quot;name&quot;: &quot;Aisyah&quot;,
+  &quot;age&quot;: 31,
+  &quot;member&quot;: true,
+  &quot;phone&quot;: null,
+  &quot;cities&quot;: [&quot;Kuala Lumpur&quot;, &quot;Penang&quot;],
+  &quot;address&quot;: { &quot;street&quot;: &quot;Jalan Ampang&quot;, &quot;number&quot;: 12 }
+}</pre>
+<p>You can probably read it already: a person with a name, an age and a list of cities.</p>
+<h2>The six kinds of values</h2>
+<ul><li><strong>Text</strong>, always in double quotes: &quot;Penang&quot;</li><li><strong>Number</strong>, without quotes: 31 or 18.5 or -4</li><li><strong>true</strong> or <strong>false</strong></li><li><strong>null</strong>, which means &quot;no value&quot;</li><li><strong>A list</strong>, in square brackets: [1, 2, 3]</li><li><strong>An object</strong>, in curly brackets, with pairs of a name and a value</li></ul>
+<p>Lists and objects can contain any of these values, also other lists and objects. That is all. The whole format fits on one page, and this is one reason why it became so popular.</p>
+<h2>The rules</h2>
+<ul><li>A name is always text in double quotes.</li><li>There is a colon between a name and its value.</li><li>There is a comma between two items, but not after the last one.</li><li>There are no comments.</li><li>There is no type for dates. People write them as text, usually like &quot;2027-02-14T09:30:00Z&quot;.</li></ul>
+<h2>Where you meet JSON</h2>
+<ul><li>In answers from web APIs</li><li>In settings files, such as package.json</li><li>In exports from apps and online services</li><li>In databases such as PostgreSQL and MongoDB, which can store JSON or a similar format</li></ul>
+<h2>How to open a JSON file</h2>
+<p>It is plain text, so any text editor can open it. For a large file, a viewer is easier. Open it in the <a href="/">JSON viewer</a>, and look at it as a tree or a table. To use the data in a spreadsheet, <a href="/json-to-excel/">turn it into Excel</a>.</p></article>
+</main>
+<footer><div class="wrap foot"><div><p class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#ffd938"/><path d="M14 8c-3 0-4 1.200-4 4v2c0 2-.8 3-2.500 3 1.700 0 2.500 1 2.500 3v2c0 2.800 1 4 4 4M20 8c3 0 4 1.200 4 4v2c0 2 .8 3 2.500 3-1.700 0-2.500 1-2.500 3v2c0 2.800-1 4-4 4" fill="none" stroke="#14171c" stroke-width="2.800" stroke-linecap="round"/></svg>json.best</p><p>Free JSON tools that run in your browser. Your data is never uploaded.</p></div><nav aria-label="Guides"><strong>Guides</strong><a href="/guides/common-json-errors/">Common JSON errors</a><a href="/guides/json-from-ai/">Reliable JSON from AI</a><a href="/guides/json-vs-csv/">JSON or CSV?</a><a href="/guides/what-is-json/" aria-current="page">What is JSON?</a></nav><nav aria-label="About"><strong>About</strong><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>
+</body>
+</html>
